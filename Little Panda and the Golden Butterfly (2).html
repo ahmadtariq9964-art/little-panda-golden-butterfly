@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Little Panda and the Golden Butterfly</title>
+<meta name="claude:search" content="A short 3D animated film in vertical 9:16 format. A baby panda with a red backpack follows a glowing golden butterfly through flowers, a waterfall and glowing trees until it bursts into stars. Pixar-style cartoon look, plays automatically, tap to replay.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b1020}
+@media (prefers-color-scheme:dark){:root{--bg:#05070f}}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{height:100%;max-width:100%;aspect-ratio:9/16;position:relative}
+canvas{width:100%;height:100%;display:block}
+</style></head><body>
+<div id="wrap"><div id="stage"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,stage=document.getElementById('stage');
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;stage.appendChild(R.domElement);
+const S=new T.Scene();S.fog=new T.FogExp2(0x1a2a4a,0.035);S.background=new T.Color(0x14213d);
+const C=new T.PerspectiveCamera(45,9/16,.1,200);
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false)}
+addEventListener('resize',fit);fit();
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const add=(g,m,p,par=S)=>{const x=new T.Mesh(g,m);x.position.set(...p);x.castShadow=x.receiveShadow=true;par.add(x);return x};
+const sph=new T.SphereGeometry(1,24,18);
+// lights
+S.add(new T.HemisphereLight(0x8fb4ff,0x2a4a2a,.7));
+const sun=new T.DirectionalLight(0xffe2b0,1.2);sun.position.set(6,10,4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:60});S.add(sun);
+const butLight=new T.PointLight(0xffc830,2,14);S.add(butLight);
+// ground
+add(new T.PlaneGeometry(200,200),M(0x2f6b3a),[0,0,-40]).rotation.x=-Math.PI/2;
+// panda
+const panda=new T.Group();S.add(panda);
+const W=M(0xf6f3ee,{roughness:.9}),K=M(0x161616,{roughness:.9});
+const sc=(m,s,p)=>{const x=add(sph,m,p,panda);x.scale.set(...s);return x};
+const body=sc(W,[.62,.6,.55],[0,.7,0]);
+const head=new T.Group();head.position.set(0,1.55,.05);panda.add(head);
+const hh=add(sph,W,[0,0,0],head);hh.scale.set(.75,.66,.66);
+[-1,1].forEach(s=>{const e=add(sph,K,[s*.5,.55,-.05],head);e.scale.set(.22,.22,.15);
+ const p=add(sph,K,[s*.26,.07,.55],head);p.scale.set(.2,.24,.12);p.rotation.z=s*.4;
+ const ey=add(sph,M(0xffffff,{roughness:.2}),[s*.26,.1,.6],head);ey.scale.set(.11,.13,.07);
+ const pu=add(sph,M(0x080808,{roughness:.1}),[s*.26,.1,.66],head);pu.scale.set(.075,.095,.05);pu.name='pupil';
+ const hl=add(sph,M(0xffffff,{emissive:0xffffff}),[s*.24+.02,.15,.7],head);hl.scale.set(.025,.025,.02);
+ const ch=add(sph,M(0xffa8a8),[s*.5,-.12,.5],head);ch.scale.set(.1,.07,.05);});
+add(sph,K,[0,-.05,.7],head).scale.set(.1,.07,.07);
+const arms=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.55,.95,.05);panda.add(g);const a=add(sph,K,[0,-.25,0],g);a.scale.set(.17,.34,.17);return g});
+const legs=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.3,.3,.05);panda.add(g);const a=add(sph,K,[0,-.1,.08],g);a.scale.set(.22,.24,.3);return g});
+const bp=add(new T.BoxGeometry(.7,.75,.35),M(0xd7263d),[0,.8,-.5],panda);
+add(new T.BoxGeometry(.5,.3,.1),M(0xa01a2c),[0,.65,-.7],panda);
+add(sph,M(0xffd27a),[0,.95,-.72],panda).scale.set(.07,.07,.04);
+panda.scale.setScalar(1.1);
+// flowers
+const flowers=[];const fc=[0xff6fae,0xffd23f,0xb48cff,0xff8a3d,0x6fd5ff];
+for(let i=0;i<110;i++){const g=new T.Group();const z=-Math.random()*70+5,x=(Math.random()-.5)*20;
+ if(Math.abs(x)<1.2)continue;g.position.set(x,0,z);
+ add(new T.CylinderGeometry(.02,.03,.5,5),M(0x2d8a3e),[0,.25,0],g);
+ const c=fc[i%5];for(let k=0;k<6;k++){const p=add(sph,M(c,{emissive:c,emissiveIntensity:.15}),[Math.cos(k)*.12,.55,Math.sin(k)*.12],g);p.scale.set(.1,.04,.1)}
+ add(sph,M(0xfff1a0),[0,.57,0],g).scale.setScalar(.06);g.userData.ph=Math.random()*6;flowers.push(g);S.add(g)}
+// glowing trees
+const glows=[];const tc=[0x40ffd0,0x7a8cff,0xff7ad9];
+for(let i=0;i<34;i++){const g=new T.Group();const z=-18-Math.random()*45,side=i%2?1:-1;
+ g.position.set(side*(3+Math.random()*7),0,z);const h=4+Math.random()*4;
+ add(new T.CylinderGeometry(.25,.45,h,8),M(0x3a2a22),[0,h/2,0],g);
+ const col=tc[i%3];for(let k=0;k<3;k++){const l=add(sph,M(col,{emissive:col,emissiveIntensity:.9,transparent:true,opacity:.85}),[(k-1)*.7,h+.2*k,0],g);l.scale.setScalar(1.3-.2*k);l.castShadow=false}
+ glows.push(g);S.add(g)}
+// waterfall
+const wf=new T.Group();wf.position.set(-5,0,-30);S.add(wf);
+add(new T.BoxGeometry(8,12,3),M(0x5b6470),[-1.5,6,-2],wf);
+const wm=M(0xbfeaff,{emissive:0x6fc8ff,emissiveIntensity:.5,transparent:true,opacity:.7,roughness:.1});
+add(new T.BoxGeometry(3,11,.4),wm,[0,6,-.3],wf).castShadow=false;
+const pool=add(new T.CylinderGeometry(3,3,.1,24),wm,[0,.05,1.5],wf);
+const drops=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.8}));
+const dp=new Float32Array(300*3);for(let i=0;i<300;i++){dp[i*3]=(Math.random()-.5)*3;dp[i*3+1]=Math.random()*11;dp[i*3+2]=-.1+Math.random()*1.5}
+drops.geometry.setAttribute('position',new T.BufferAttribute(dp,3));wf.add(drops);
+// fireflies / dust
+const dust=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xfff2b0,size:.08,transparent:true,opacity:.7}));
+const du=new Float32Array(400*3);for(let i=0;i<400;i++){du[i*3]=(Math.random()-.5)*24;du[i*3+1]=Math.random()*8;du[i*3+2]=-Math.random()*70}
+dust.geometry.setAttribute('position',new T.BufferAttribute(du,3));S.add(dust);
+// butterfly
+const bf=new T.Group();S.add(bf);
+const wmat=M(0xffc830,{emissive:0xffa800,emissiveIntensity:1.2,side:T.DoubleSide,transparent:true,opacity:.95});
+const wing=new T.Shape();wing.moveTo(0,0);wing.bezierCurveTo(.3,.5,.9,.6,.8,.1);wing.bezierCurveTo(.8,-.3,.4,-.5,0,0);
+const wg=new T.ShapeGeometry(wing);
+const wings=[-1,1].map(s=>{const p=new T.Group();bf.add(p);const m=new T.Mesh(wg,wmat);m.scale.set(s*.6,.6,.6);p.add(m);return p});
+add(new T.CapsuleGeometry?new T.CapsuleGeometry(.03,.25,4,8):new T.CylinderGeometry(.03,.03,.3,6),M(0x2a1a00),[0,0,0],bf).rotation.x=Math.PI/2;
+// stars
+const stars=[];const sg=new T.OctahedronGeometry(.18);
+for(let i=0;i<260;i++){const m=new T.Mesh(sg,new T.MeshBasicMaterial({color:[0xffd75a,0xfff3b0,0x9fe8ff,0xffb3e6][i%4]}));
+ m.visible=false;m.userData.v=new T.Vector3(Math.random()-.5,Math.random()*.8+.1,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*3);
+ S.add(m);stars.push(m)}
+const DUR=34;let t0=performance.now();
+addEventListener('pointerdown',()=>t0=performance.now());
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const path=u=>{ // panda path z along -x curve
+ const z=-u*52;return new T.Vector3(Math.sin(u*9)*1.6,0,z)};
+const bfp=(u,tm)=>{const p=path(Math.min(u+.07,1));return new T.Vector3(p.x+Math.sin(tm*1.7)*.8,1.9+Math.sin(tm*2.3)*.35,p.z)};
+const look=new T.Vector3();
+function frame(now){
+ const tm=(now-t0)/1000,L=tm%(DUR+3),t=Math.min(L,DUR);
+ const walkEnd=26,u=ease(Math.min(t/walkEnd,1))*.0+Math.min(t/walkEnd,1)*.98*(t<2.5?ease(t/2.5)*0+1:1);
+ const uu=t<4?0.02*ease(t/4):0.02+((Math.min(t,walkEnd)-4)/(walkEnd-4))*.96*(t>=4?1:0);
+ const pp=path(t<4?uu:uu);panda.position.set(pp.x,0,pp.z);
+ const nx=path(uu+.01);panda.rotation.y=Math.atan2(nx.x-pp.x,nx.z-pp.z);
+ const walking=t<walkEnd&&t>=4;const w=tm*9;
+ panda.position.y=walking?Math.abs(Math.sin(w))*.07:Math.sin(tm*2)*.01;
+ arms[0].rotation.x=walking?Math.sin(w)*.6:0;arms[1].rotation.x=walking?-Math.sin(w)*.6:0;
+ legs[0].rotation.x=walking?-Math.sin(w)*.5:0;legs[1].rotation.x=walking?Math.sin(w)*.5:0;
+ // butterfly position
+ const bpos=t<walkEnd?bfp(Math.max(uu,.02),tm):bfp(.98,tm).lerp(new T.Vector3(panda.position.x,3.2+Math.sin(tm)*.2,panda.position.z-2.5),Math.min((t-walkEnd)/3,1));
+ if(t<4){bpos.set(panda.position.x+1.5-ease(t/4)*1.5,2.2,panda.position.z-3.5+ (1-ease(t/4))*-1)}
+ bf.position.copy(bpos);bf.rotation.y=Math.sin(tm)*.5;
+ const fl=Math.sin(tm*18)*.9;wings[0].rotation.z=fl;wings[1].rotation.z=-fl;wings[0].rotation.y=.3;wings[1].rotation.y=-.3;
+ butLight.position.copy(bpos);
+ // head looks at butterfly
+ head.lookAt(bf.position.x,bf.position.y+1.2,bf.position.z);head.rotation.x=Math.max(-.5,Math.min(.1,head.rotation.x))*.5;
+ // eyes bigger on star burst
+ const burst=t>=28.5;const bt=Math.max(0,t-28.5);
+ head.scale.setScalar(burst?1+Math.min(bt,.6)*.15:1);
+ if(burst){arms[0].rotation.z=arms[1].rotation.z=0;arms.forEach((a,i)=>a.rotation.z=(i?-1:1)*Math.min(bt*3,2.4));panda.position.y=Math.abs(Math.sin(tm*8))*.15}
+ else arms.forEach(a=>a.rotation.z=0);
+ bf.visible=t<28.5||false;if(burst&&bt>.05)bf.visible=false;
+ stars.forEach((s,i)=>{s.visible=burst;if(burst){const v=s.userData.v,e=1-Math.exp(-bt*1.3);
+  s.position.copy(bpos).addScaledVector(v,e*3).add(new T.Vector3(0,Math.sin(tm*2+i)*.1+bt*.15,0));
+  s.rotation.set(tm*2+i,tm*3,0);s.scale.setScalar(Math.max(.1,1.2-bt*.08)*(.6+.4*Math.sin(tm*6+i)))}});
+ if(burst)butLight.intensity=3+Math.sin(tm*8)*1;else butLight.intensity=2;
+ // environment
+ flowers.forEach(f=>f.rotation.z=Math.sin(tm*1.5+f.userData.ph)*.08);
+ glows.forEach((g,i)=>g.children.forEach((c,k)=>{if(k>0)c.material.emissiveIntensity=.7+.4*Math.sin(tm*1.5+i+k)}));
+ const dpa=drops.geometry.attributes.position;for(let i=0;i<300;i++){let y=dpa.array[i*3+1]-.12;if(y<0)y=11;dpa.array[i*3+1]=y}dpa.needsUpdate=true;
+ dust.rotation.y=Math.sin(tm*.1)*.05;dust.position.y=Math.sin(tm*.5)*.2;
+ // sky color shift (golden dusk -> deep magic night)
+ const k=Math.min(Math.max((t-12)/14,0),1);S.background.setRGB(.08+.0*k,.13-.03*k,.24+.05*k);S.fog.color.copy(S.background);
+ // camera shots
+ const P=panda.position;
+ if(t<4){C.position.set(P.x+3,1.6,P.z+8-t*.4);look.set(P.x,1.4,P.z)}                               // wide establishing
+ else if(t<9){C.position.set(P.x+2.2,1.9,P.z+3.2);look.set(P.x,1.6,P.z-1)}                          // side tracking
+ else if(t<12){C.position.set(P.x-.6,1.9,P.z+1.9);look.set(P.x,1.9,P.z+.1);}                         // close-up face
+ else if(t<20){C.position.set(P.x-3.5,2.3,P.z+4);look.set(P.x,1.5,P.z-2)}                            // flowers/waterfall
+ else if(t<26){C.position.set(P.x,2.4,P.z+5.5);look.set(P.x,2,P.z-2)}                                // behind-ish tracking
+ else if(t<28.5){C.position.set(P.x+.5,2.2,P.z+3.5-(t-26)*.3);look.set(bpos.x,bpos.y,bpos.z)}      // dolly to butterfly
+ else{const a=bt*.35;C.position.set(P.x+Math.sin(a)*4.5,1.8+bt*.1,P.z-1+Math.cos(a)*4.5);look.set(P.x,2.4,P.z-1.5)} // orbit finale
+ C.lookAt(look);
+ // panda faces camera on closeup & finale
+ if(t>=9&&t<12||burst)panda.rotation.y=Math.atan2(C.position.x-P.x,C.position.z-P.z);
+ R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
